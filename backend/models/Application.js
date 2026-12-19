@@ -1,21 +1,31 @@
-// Backend model for InternFlow applications
-// Uses Mongoose with CommonJS; fields are defined here.
-
 const mongoose = require('mongoose');
 
-// Schema definition: maps Application documents to the database
-const applicationSchema = new mongoose.Schema({
-  company: { type: String, required: true, trim: true },   // name of the company (trimmed)
-  role: { type: String, required: true, trim: true },     // user's role (trimmed)
-  status: {
-    type: String,
-    enum: ['Applied', 'Assessment', 'Interview', 'Offer', 'Rejected'],
-    default: 'Applied'                                     // starts as Applied unless changed
-  },
-  deadline: { type: Date },                                // optional due date
-  notes: { type: String }                                  // optional free-form notes
-},
-{ timestamps: true }) // automatically adds createdAt & updatedAt dates
+const STATUSES = ['Applied', 'Assessment', 'Interview', 'Offer', 'Rejected'];
 
-// Export the model so other code can create/query Applications
+// Structure of one internship application
+const applicationSchema = new mongoose.Schema(
+  {
+    company: {
+      type: String,
+      required: [true, 'Company is required'],
+      trim: true,
+      maxlength: [100, 'Company must be 100 characters or fewer'],
+    },
+    role: {
+      type: String,
+      required: [true, 'Role is required'],
+      trim: true,
+      maxlength: [100, 'Role must be 100 characters or fewer'],
+    },
+    status: {
+      type: String,
+      enum: { values: STATUSES, message: '{VALUE} is not a valid status' },
+      default: 'Applied',
+    },
+    deadline: { type: Date },
+    notes: { type: String, trim: true, maxlength: [500, 'Notes must be 500 characters or fewer'] },
+  },
+  { timestamps: true } // adds createdAt and updatedAt
+);
+
 module.exports = mongoose.model('Application', applicationSchema);
