@@ -3,7 +3,7 @@
 InternFlow helps students keep track of every internship they apply to. Add an application, move it through the hiring stages, see deadlines and get a live summary on a dashboard. Built with the **MERN stack** (MongoDB, Express.js, React, Node.js).
 
 ## Demo video
-▶️ **[Watch the project demo (Project Demo.mp4)](docs/Demo%20Video/Project%20Demo.mp4)**
+▶️ **[Watch the project demo](https://drive.google.com/file/d/1UehiPNFsvmlzKbm05l14FsFfphPmECWI/view?usp=sharing)**
 
 The video shows the frontend and backend running in the terminal, the application in use, the automated tests and how I used Code0 during development.
 
