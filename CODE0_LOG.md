@@ -23,3 +23,9 @@
 - **Code0 gave:** an API file, a form component, a list component and styling
 - **What I checked:** I reviewed the code with help and found that App.jsx and ApplicationList.jsx were both fetching the same data, so the duplicate was removed. Then I tested the app in the browser
 - **Result:** I can add an application, change its status and delete it, and the data stays after a refresh
+
+## 5. Reviewing and explaining the final code
+- **Asked Code0:** to explain the controller line by line, review App.jsx and explain the tests
+- **Code0 gave:** a clear line-by-line explanation of the controller and a review of App.jsx
+- **What I checked:** I compared its answers with the actual files. Its explanation of the tests was wrong: it described MongoMemoryServer and Jest-style tests, but my tests use Node's test runner with a fake in-memory store. I read the test file myself to confirm
+- **Result:** I used the correct explanation, and I now understand how the tests run without a database
