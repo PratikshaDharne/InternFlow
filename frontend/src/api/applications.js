@@ -1,42 +1,27 @@
-// API layer for InternFlow applications
-// All calls go to the Express backend at localhost:5000
+// API layer: the only file that talks to the Express backend
 
-const BASE_URL = 'http://localhost:5000/api/applications';
+const BASE_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/applications`;
 
-// Get all applications
-export const getApplications = async () => {
-  const res = await fetch(BASE_URL);
-  if (!res.ok) throw new Error('Failed to fetch applications');
-  return res.json();
-};
+// Shared helper: sends the request and turns failures into readable errors
+async function request(url, options) {
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch {
+    throw new Error('Cannot reach the server. Is the backend running?');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'Something went wrong');
+  return data;
+}
 
-// Create a new application
-export const createApplication = async (data) => {
-  const res = await fetch(BASE_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error('Failed to create application');
-  return res.json();
-};
+const jsonOptions = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
 
-// Update an application by id
-export const updateApplication = async (id, data) => {
-  const res = await fetch(`${BASE_URL}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error('Failed to update application');
-  return res.json();
-};
-
-// Delete an application by id
-export const deleteApplication = async (id) => {
-  const res = await fetch(`${BASE_URL}/${id}`, {
-    method: 'DELETE',
-  });
-  if (!res.ok) throw new Error('Failed to delete application');
-  return res.json();
-};
+export const getApplications = () => request(BASE_URL);
+export const createApplication = (data) => request(BASE_URL, jsonOptions('POST', data));
+export const updateApplication = (id, data) => request(`${BASE_URL}/${id}`, jsonOptions('PUT', data));
+export const deleteApplication = (id) => request(`${BASE_URL}/${id}`, { method: 'DELETE' });

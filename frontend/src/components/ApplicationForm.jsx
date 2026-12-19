@@ -7,41 +7,66 @@ export default function ApplicationForm({ onAdded }) {
   const [role, setRole] = useState('');
   const [deadline, setDeadline] = useState('');
   const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e.preventDefault(); // stop the browser from reloading the page
+    setError('');
+    setSaving(true);
     try {
-      const appData = { company, role, deadline, notes };
-      const saved = await createApplication(appData);
-      onAdded(saved);               // tell parent to refresh the list
-      setCompany(''); setRole(''); setDeadline(''); setNotes(''); // clear form
+      await createApplication({ company, role, deadline, notes });
+      setCompany(''); setRole(''); setDeadline(''); setNotes(''); // clear the form
+      onAdded(); // ask App to reload the list
     } catch (err) {
-      alert(err.message);
+      setError(err.message); // e.g. "Role is required" from the backend
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card app-form">
-      <h3>Add Application</h3>
-      <div className="form-row">
-        <label>Company</label>
-        <input type="text" required placeholder="e.g. Acme Corp"
-          value={company} onChange={e => setCompany(e.target.value)} />
+    <form onSubmit={handleSubmit} className="card form">
+      <h2>Add application</h2>
+      {error && <div className="banner error">{error}</div>}
+
+      <div className="form-grid">
+        <label>
+          Company
+          <input
+            required
+            maxLength={100}
+            placeholder="e.g. Frigga Cloud"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+          />
+        </label>
+        <label>
+          Role
+          <input
+            required
+            maxLength={100}
+            placeholder="e.g. Software Developer Intern"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+          />
+        </label>
+        <label>
+          Deadline (optional)
+          <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+        </label>
+        <label>
+          Notes (optional)
+          <input
+            maxLength={500}
+            placeholder="e.g. Assessment link sent by email"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </label>
       </div>
-      <div className="form-row">
-        <label>Role</label>
-        <input type="text" required placeholder="e.g. Software Engineer Intern"
-          value={role} onChange={e => setRole(e.target.value)} />
-      </div>
-      <div className="form-row">
-        <label>Deadline</label>
-        <input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} />
-      </div>
-      <div className="form-row">
-        <label>Notes</label>
-        <textarea rows={3} value={notes} onChange={e => setNotes(e.target.value)} />
-      </div>
-      <button type="submit">Save</button>
+
+      <button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Add application'}</button>
     </form>
   );
 }
