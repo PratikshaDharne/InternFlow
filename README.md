@@ -2,6 +2,11 @@
 
 InternFlow helps students keep track of every internship they apply to. Add an application, move it through the hiring stages, see deadlines and get a live summary on a dashboard. Built with the **MERN stack** (MongoDB, Express.js, React, Node.js).
 
+## Demo video
+▶️ **[Watch the project demo (Project Demo.mp4)](docs/Demo%20Video/Project%20Demo.mp4)**
+
+The video shows the frontend and backend running in the terminal, the application in use, the automated tests and how I used Code0 during development.
+
 ## The problem it solves
 Applying to many internships means juggling companies, roles, assessment links and deadlines in notes, emails and spreadsheets. It is easy to miss a deadline or forget where you stand. InternFlow keeps all of it in one place.
 
@@ -26,9 +31,87 @@ Applying to many internships means juggling companies, roles, assessment links a
 | AI tool | Code0 (VS Code extension) |
 
 ## Architecture
+
+### System overview
+```mermaid
+flowchart LR
+    User(["👤 User"]) --> Browser
+
+    subgraph FE ["Frontend - React + Vite (localhost:5173)"]
+        direction TB
+        Browser["App.jsx<br/>(holds data, search, filter)"]
+        Browser --> Dash["Dashboard"]
+        Browser --> Filters["Filters"]
+        Browser --> Form["ApplicationForm"]
+        Browser --> List["ApplicationList"]
+        Form --> ApiFile
+        List --> ApiFile
+        ApiFile["api/applications.js<br/>(fetch calls)"]
+    end
+
+    subgraph BE ["Backend - Node.js + Express (localhost:5000)"]
+        direction TB
+        App["app.js<br/>cors + express.json"]
+        App --> Routes["routes/applicationRoutes.js"]
+        Routes --> Validate["middleware/validateId.js"]
+        Validate --> Controller["controllers/applicationController.js"]
+        Routes --> Controller
+        Controller --> Model["models/Application.js<br/>(Mongoose schema + validation)"]
+        App --> Errors["middleware/errorHandler.js<br/>(404 + error responses)"]
+    end
+
+    DB[("MongoDB Atlas<br/>applications collection")]
+
+    ApiFile -- "HTTP + JSON<br/>GET / POST / PUT / DELETE" --> App
+    Model -- "Mongoose" --> DB
 ```
-React (Vite, :5173)  --fetch/JSON-->  Express API (:5000)  --Mongoose-->  MongoDB Atlas
+
+### What happens when you add an application
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant F as ApplicationForm (React)
+    participant A as App.jsx (React)
+    participant API as Express API
+    participant M as Mongoose model
+    participant DB as MongoDB Atlas
+
+    U->>F: Fill the form and click Add
+    F->>API: POST /api/applications (JSON)
+    API->>API: cors + express.json, route to controller
+    API->>M: Application.create(allowed fields)
+    M->>M: Validate (required, maxlength, enum)
+    alt Valid
+        M->>DB: Save document
+        DB-->>API: Saved
+        API-->>F: 201 Created
+        F->>A: onAdded()
+        A->>API: GET /api/applications
+        API-->>A: Latest list
+        A-->>U: Dashboard and list update
+    else Invalid
+        M-->>API: ValidationError
+        API-->>F: 400 with message (for example "Role is required")
+        F-->>U: Error shown above the form
+    end
 ```
+
+### Data model
+```mermaid
+erDiagram
+    APPLICATION {
+        ObjectId _id
+        string company "required, max 100"
+        string role "required, max 100"
+        string status "Applied | Assessment | Interview | Offer | Rejected"
+        date deadline "optional"
+        string notes "optional, max 500"
+        date createdAt "added automatically"
+        date updatedAt "added automatically"
+    }
+```
+
+### Project structure
 ```
 InternFlow/
 ├── backend/
@@ -40,12 +123,15 @@ InternFlow/
 │   ├── controllers/           Request handling (CRUD logic)
 │   ├── middleware/            Id validation, 404 and error handler
 │   └── tests/                 API tests
-└── frontend/src/
-    ├── App.jsx                Holds the data, filters and layout
-    ├── api/applications.js    The only file that calls the backend
-    ├── components/            Dashboard, Filters, ApplicationForm, ApplicationList
-    └── utils/applications.js  Statuses and deadline helpers
+├── frontend/src/
+│   ├── App.jsx                Holds the data, filters and layout
+│   ├── api/applications.js    The only file that calls the backend
+│   ├── components/            Dashboard, Filters, ApplicationForm, ApplicationList
+│   └── utils/applications.js  Statuses and deadline helpers
+├── docs/                      Screenshots and demo video
+└── CODE0_LOG.md               How I used Code0
 ```
+
 **Data flow:** `App` loads the applications and passes them to the Dashboard and the list. After an add, update or delete, the component calls `onAdded` / `onChanged`, `App` fetches the latest data and every component re-renders.
 
 ### API
@@ -106,7 +192,7 @@ They cover: create, list order, update, delete, missing role, invalid status, ma
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Form](docs/screenshots/form.png) |
 
 ## AI development experience – Code0
-I used the Code0 VS Code extension throughout development. The full log is in [`CODE0_LOG.md`](CODE0_LOG.md). Key tasks:
+I used the Code0 VS Code extension throughout development. The full log is in [`CODE0_LOG.md`](CODE0_LOG.md) and the demo video shows it in use. Key tasks:
 
 1. **Project structure and server** – Asked Code0 for a MERN folder structure and a basic Express + MongoDB server. I kept only the folders I needed. When the first run failed with `bad auth`, I found it was a wrong database password in my `.env`, not a code problem.
 2. **Mongoose model** – Code0 generated the schema but left out a closing `);`. Running the file gave a `SyntaxError`, which I traced and fixed before committing.
